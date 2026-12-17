@@ -47,7 +47,7 @@
                      $reponse->execute(array(
                         'a'=>$name,
                         'b'=>$mail,
-                        'c'=>$pass1,
+                        'c'=>password_hash($pass1, PASSWORD_DEFAULT), // store a hash, never the password itself
                         'd'=>$tel
                      ));
                      header('Location: http:index.html');
