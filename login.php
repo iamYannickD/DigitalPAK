@@ -40,24 +40,34 @@
                   {
                       die('Erreur: '.$e->getMessage());
                   }
-                  $reponse =$bd->prepare('SELECT COUNT(ID) as chiffre FROM UTILISATEUR WHERE EMAIL=:a and MOT_DE_PASSE=:b');
-                           $reponse->execute(array(
-                              'a'=>$mail,
-                              'b'=>$pass
-                             
-                           ));
-                           $data=$reponse->fetch();
-                           if($data['chiffre']==0)
-                           {
-                                 echo "Vous n'etes pas authoris&eacute a vous connecter";
-                           }
-                           else
-                           {
-                                
-                                
-                             header('Location: http:index.html');
-                               
-                           }
+                  // Look up the user by email, then check the password against its stored hash.
+                  $reponse =$bd->prepare('SELECT ID, MOT_DE_PASSE FROM UTILISATEUR WHERE EMAIL=:a');
+                  $reponse->execute(array('a'=>$mail));
+                  $user=$reponse->fetch();
+                  $ok=false;
+                  if($user)
+                  {
+                      $stored=$user['MOT_DE_PASSE'];
+                      if(password_verify($pass, $stored))
+                      {
+                          $ok=true;
+                      }
+                      elseif(hash_equals($stored, $pass))
+                      {
+                          // Older account saved before hashing: accept once, then store a hash instead.
+                          $ok=true;
+                          $maj=$bd->prepare('UPDATE UTILISATEUR SET MOT_DE_PASSE=:h WHERE ID=:id');
+                          $maj->execute(array('h'=>password_hash($pass, PASSWORD_DEFAULT), 'id'=>$user['ID']));
+                      }
+                  }
+                  if(!$ok)
+                  {
+                        echo "Vous n'etes pas authoris&eacute a vous connecter";
+                  }
+                  else
+                  {
+                        header('Location: http:index.html');
+                  }
                          }
               
             ?>
