@@ -1,0 +1,12 @@
+# Visual Studio / IDE files
+.vs/
+.vscode/
+*.suo
+*.user
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Environment and local config
+.env
